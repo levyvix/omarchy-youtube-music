@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "levi.youtube-music",
   "name": "YouTube Music",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Levy Vix",
   "license": "MIT",
   "description": "YouTube Music MPRIS controller with album art, progress, and playback controls.",
-  "homepage": "https://github.com/levyvix/omarchy-youtube-music",
-  "repository": "https://github.com/levyvix/omarchy-youtube-music",
+  "homepage": "https://github.com/jaypyles/omarchy-youtube-music",
+  "repository": "https://github.com/jaypyles/omarchy-youtube-music",
   "kinds": ["bar-widget"],
   "entryPoints": {
     "barWidget": "Panel.qml"
