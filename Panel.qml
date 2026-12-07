@@ -11,8 +11,6 @@ Panel {
   id: root
   moduleName: "levi.youtube-music"
   ipcTarget: "levi.youtube-music"
-  // Grow to the right in the bar's right section; label sits after the icon.
-  property string fixedEdge: "start"
 
   readonly property var players: Mpris.players ? Mpris.players.values : []
   property var player: null
@@ -118,44 +116,14 @@ Panel {
   readonly property string artistName: player ? (player.trackArtist || "") : ""
   readonly property string trackTitle: player ? (player.trackTitle || "Untitled track") : ""
   readonly property string albumName: player ? (player.trackAlbum || "") : ""
-  function truthySetting(name, fallback) {
-    var value = setting(name, fallback)
-    return value === true || value === "true" || value === 1
-  }
-
-  // Per-widget option in shell.json (omarchy bar set levi.youtube-music idleIconOnly true --json).
-  readonly property bool idleIconOnly: truthySetting("idleIconOnly", false)
-
-  // Brave/Chromium often keep an MPRIS session while music.youtube.com is open;
-  // the home/library tab reports xesam:title "YouTube Music" even when nothing is playing.
-  function isGenericHomeTitle(title) {
-    var normalized = String(title || "").trim().toLowerCase()
-    return normalized === "" || normalized === "youtube music"
-  }
-
-  readonly property bool compactBarLabel: idleIconOnly
-    && (!player || isGenericHomeTitle(player.trackTitle || ""))
-
-  readonly property real maxLabelWidth: Number(setting("maxLabelWidth", 180))
-
-  readonly property string barLabelPlain: compactBarLabel
-    ? ""
-    : (player
-      ? (trackTitle + (artistName ? " — " + artistName : ""))
-      : "YouTube Music")
-  readonly property real barLabelClipWidth: barLabelPlain === ""
-    ? 0
-    : Math.min(Style.spaceReal(maxLabelWidth), barLabelMetrics.width)
-
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dimForeground: Qt.darker(contentForeground, 1.45)
   readonly property color subtleFill: Style.normalFillFor(contentForeground, Commons.Color.accent)
   readonly property color subtleBorder: Style.normalBorderFor(contentForeground, Commons.Color.accent)
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
-  implicitWidth: barRow.implicitWidth
-  implicitHeight: barIcon.implicitHeight
-  clip: true
+  implicitWidth: button.implicitWidth
+  implicitHeight: button.implicitHeight
 
   Timer {
     interval: 1000
@@ -164,65 +132,29 @@ Panel {
     onTriggered: if (root.player) root.player.positionChanged()
   }
 
-  TextMetrics {
-    id: barLabelMetrics
-    text: root.barLabelPlain
-    font.family: root.contentFontFamily
-    font.pixelSize: Style.font.caption
-  }
+  BarIconButton {
+    id: button
+    anchors.fill: parent
+    bar: root.bar
+    text: "󰝚"
+    active: root.playing
+    useActiveColor: false
+    foreground: root.barForeground
+    opacity: root.player ? 1 : 0.55
+    tooltipText: root.player
+      ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
+      : "YouTube Music"
 
-  Row {
-    id: barRow
-    anchors.centerIn: parent
-    spacing: root.barLabelPlain === "" ? 0 : Style.space(6)
-
-    BarIconButton {
-      id: barIcon
-      bar: root.bar
-      text: "󰝚"
-      active: false
-      useActiveColor: false
-      foreground: root.barForeground
-      tooltipText: root.player
-        ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
-        : "YouTube Music"
-    }
-
-    Item {
-      visible: root.barLabelPlain !== ""
-      width: root.barLabelClipWidth
-      height: barIcon.height
-      clip: true
-
-      Text {
-        id: barLabel
-        textFormat: Text.PlainText
-        width: parent.width
-        anchors.verticalCenter: parent.verticalCenter
-        text: root.barLabelPlain
-        color: root.barForeground
-        font.family: root.contentFontFamily
-        font.pixelSize: Style.font.caption
-        elide: Text.ElideRight
-      }
-    }
-  }
-
-  MouseArea {
-    anchors.fill: barRow
-    hoverEnabled: true
-    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    cursorShape: Qt.PointingHandCursor
-    onPressed: function(mouse) {
-      if (mouse.button === Qt.MiddleButton && root.player) root.player.togglePlaying()
-      else if (mouse.button === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
-      else if (mouse.button === Qt.LeftButton) root.toggle()
+    onPressed: function(buttonCode) {
+      if (buttonCode === Qt.MiddleButton && root.player) root.player.togglePlaying()
+      else if (buttonCode === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
+      else if (buttonCode === Qt.LeftButton) root.toggle()
     }
   }
 
   KeyboardPanel {
     id: panel
-    anchorItem: barRow
+    anchorItem: button
     owner: root
     bar: root.bar
     open: root.opened
