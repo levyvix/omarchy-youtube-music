@@ -116,11 +116,29 @@ Panel {
   readonly property string artistName: player ? (player.trackArtist || "") : ""
   readonly property string trackTitle: player ? (player.trackTitle || "Untitled track") : ""
   readonly property string albumName: player ? (player.trackAlbum || "") : ""
+  function truthySetting(name, fallback) {
+    var value = setting(name, fallback)
+    return value === true || value === "true" || value === 1
+  }
+
   // Per-widget option in shell.json (omarchy bar set levi.youtube-music idleIconOnly true --json).
-  readonly property bool idleIconOnly: setting("idleIconOnly", false) === true
-  readonly property string barLabelPlain: player
-    ? (trackTitle + (artistName ? " — " + artistName : ""))
-    : (idleIconOnly ? "" : "YouTube Music")
+  readonly property bool idleIconOnly: truthySetting("idleIconOnly", false)
+
+  // Brave/Chromium often keep an MPRIS session while music.youtube.com is open;
+  // the home/library tab reports xesam:title "YouTube Music" even when nothing is playing.
+  function isGenericHomeTitle(title) {
+    var normalized = String(title || "").trim().toLowerCase()
+    return normalized === "" || normalized === "youtube music"
+  }
+
+  readonly property bool compactBarLabel: idleIconOnly
+    && (!player || isGenericHomeTitle(player.trackTitle || ""))
+
+  readonly property string barLabelPlain: compactBarLabel
+    ? ""
+    : (player
+      ? (trackTitle + (artistName ? " — " + artistName : ""))
+      : "YouTube Music")
   readonly property string barLabelElided: barTextMetrics.elidedText
 
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground

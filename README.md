@@ -40,7 +40,7 @@ Settings live on this widget's entry in `~/.config/omarchy/shell.json`.
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `idleIconOnly` | `false` | When no track is detected, show only the music icon instead of the label "YouTube Music". |
+| `idleIconOnly` | `false` | Show only the music icon when idle: no MPRIS session, or the browser reports the generic title "YouTube Music" (common with music.youtube.com open but not playing). Real track titles still show when paused or playing. |
 
 ```sh
 omarchy bar set levi.youtube-music idleIconOnly true --json
