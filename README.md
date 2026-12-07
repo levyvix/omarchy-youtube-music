@@ -34,7 +34,20 @@ Place it in the bar if needed:
 omarchy bar move levi.youtube-music --section left
 ```
 
-The bar shows a single music icon (fixed width). Track title and artist appear in the tooltip and popup panel, not on the bar.
+## Bar options
+
+Settings live on this widget's entry in `~/.config/omarchy/shell.json`.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `idleIconOnly` | `true` | Icon only when idle (no player, or MPRIS title is the generic `"YouTube Music"`). Set `false` to show the **YouTube Music** label when idle. A real track still shows title — artist on the bar when detected. |
+| `maxLabelWidth` | `180` | Max bar label width (logical px); longer text is ellipsized. |
+
+```sh
+omarchy bar set levi.youtube-music idleIconOnly true --json
+omarchy bar set levi.youtube-music idleIconOnly false --json
+omarchy bar get levi.youtube-music idleIconOnly
+```
 
 ## Controls
 

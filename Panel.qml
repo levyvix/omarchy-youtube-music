@@ -116,6 +116,31 @@ Panel {
   readonly property string artistName: player ? (player.trackArtist || "") : ""
   readonly property string trackTitle: player ? (player.trackTitle || "Untitled track") : ""
   readonly property string albumName: player ? (player.trackAlbum || "") : ""
+  function truthySetting(name, fallback) {
+    var value = setting(name, fallback)
+    return value === true || value === "true" || value === 1
+  }
+
+  // omarchy bar set levi.youtube-music idleIconOnly true --json
+  readonly property bool idleIconOnly: truthySetting("idleIconOnly", true)
+
+  function isGenericHomeTitle(title) {
+    var normalized = String(title || "").trim().toLowerCase()
+    return normalized === "" || normalized === "youtube music"
+  }
+
+  readonly property bool hideBarLabel: idleIconOnly
+    && (!player || isGenericHomeTitle(player.trackTitle || ""))
+
+  readonly property real maxLabelWidth: Number(setting("maxLabelWidth", 180))
+
+  readonly property string barLabelPlain: hideBarLabel
+    ? ""
+    : (player
+      ? (trackTitle + (artistName ? " — " + artistName : ""))
+      : "YouTube Music")
+  readonly property string barLabelElided: barLabelMetrics.elidedText
+
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dimForeground: Qt.darker(contentForeground, 1.45)
   readonly property color subtleFill: Style.normalFillFor(contentForeground, Commons.Color.accent)
@@ -132,11 +157,22 @@ Panel {
     onTriggered: if (root.player) root.player.positionChanged()
   }
 
+  TextMetrics {
+    id: barLabelMetrics
+    text: root.barLabelPlain
+    font.family: root.contentFontFamily
+    font.pixelSize: Style.font.caption
+    elide: Text.ElideRight
+    elideWidth: Style.spaceReal(root.maxLabelWidth)
+  }
+
   BarIconButton {
     id: button
     anchors.fill: parent
     bar: root.bar
     text: "󰝚"
+    labelText: root.barLabelElided
+    fontSize: root.barLabelPlain === "" ? Style.bar.iconFont : Style.font.caption
     active: root.playing
     useActiveColor: false
     foreground: root.barForeground
