@@ -116,13 +116,12 @@ Panel {
   readonly property string artistName: player ? (player.trackArtist || "") : ""
   readonly property string trackTitle: player ? (player.trackTitle || "Untitled track") : ""
   readonly property string albumName: player ? (player.trackAlbum || "") : ""
-  function truthySetting(name, fallback) {
-    var value = setting(name, fallback)
-    return value === true || value === "true" || value === 1
+  // Read settings.foo directly so bar hot-reload picks up `omarchy bar set`.
+  readonly property bool idleIconOnly: {
+    var v = root.settings && root.settings.idleIconOnly !== undefined
+      ? root.settings.idleIconOnly : true
+    return v === true || v === "true" || v === 1
   }
-
-  // omarchy bar set levi.youtube-music idleIconOnly true --json
-  readonly property bool idleIconOnly: truthySetting("idleIconOnly", true)
 
   function isGenericHomeTitle(title) {
     var normalized = String(title || "").trim().toLowerCase()
@@ -132,7 +131,12 @@ Panel {
   readonly property bool hideBarLabel: idleIconOnly
     && (!player || isGenericHomeTitle(player.trackTitle || ""))
 
-  readonly property real maxLabelWidth: Number(setting("maxLabelWidth", 180))
+  readonly property real maxLabelWidth: {
+    var w = root.settings && root.settings.maxLabelWidth !== undefined
+      ? root.settings.maxLabelWidth : 180
+    var n = Number(w)
+    return isNaN(n) ? 180 : n
+  }
 
   readonly property string barLabelPlain: hideBarLabel
     ? ""
