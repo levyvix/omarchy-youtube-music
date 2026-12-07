@@ -115,31 +115,22 @@ Panel {
   readonly property string artistName: player ? (player.trackArtist || "") : ""
   readonly property string trackTitle: player ? (player.trackTitle || "Untitled track") : ""
   readonly property string albumName: player ? (player.trackAlbum || "") : ""
-  readonly property bool idleIconOnly: {
-    var v = root.settings ? root.settings.idleIconOnly : undefined
-    if (v === false || v === "false") return false
-    return true
-  }
+  readonly property bool idleIconOnly: !(root.settings && (root.settings.idleIconOnly === false
+    || root.settings.idleIconOnly === "false"))
 
-  function isGenericHomeTitle(title) {
-    var normalized = String(title || "").trim().toLowerCase()
-    return normalized === "" || normalized === "youtube music"
-  }
-
-  readonly property bool barIdle: !player || isGenericHomeTitle(player.trackTitle || "")
-
-  // idleIconOnly true: icon only while idle. false: show "YouTube Music" while idle.
-  readonly property string barLabelText: (barIdle && !idleIconOnly) ? "YouTube Music" : ""
+  readonly property string fullBarText: player
+    ? ("󰝚  " + trackTitle + (artistName ? " — " + artistName : ""))
+    : (idleIconOnly ? "󰝚" : "󰝚  YouTube Music")
+  readonly property string barText: barTextMetrics.elidedText
 
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dimForeground: Qt.darker(contentForeground, 1.45)
   readonly property color subtleFill: Style.normalFillFor(contentForeground, Commons.Color.accent)
   readonly property color subtleBorder: Style.normalBorderFor(contentForeground, Commons.Color.accent)
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property int slotHeight: bar ? bar.barSize : Style.bar.sizeHorizontal
 
-  implicitWidth: barSlot.implicitWidth
-  implicitHeight: slotHeight
+  implicitWidth: button.implicitWidth
+  implicitHeight: button.implicitHeight
 
   Timer {
     interval: 1000
@@ -148,57 +139,37 @@ Panel {
     onTriggered: if (root.player) root.player.positionChanged()
   }
 
-  // BarIconButton labelText draws left of the icon; use icon then Text for idle label.
-  Item {
-    id: barSlot
-    height: root.slotHeight
-    width: barRow.implicitWidth
+  TextMetrics {
+    id: barTextMetrics
+    text: root.fullBarText
+    font.family: root.contentFontFamily
+    font.pixelSize: Style.font.caption
+    elide: Text.ElideRight
+    elideWidth: Style.space(180)
+  }
 
-    Row {
-      id: barRow
-      anchors.verticalCenter: parent.verticalCenter
-      spacing: root.barLabelText === "" ? 0 : Style.space(6)
+  BarIconButton {
+    id: button
+    anchors.fill: parent
+    bar: root.bar
+    text: root.barText
+    labelVisible: true
+    fontSize: Style.font.caption
+    active: root.playing
+    useActiveColor: false
+    foreground: root.barForeground
+    tooltipText: root.player ? (root.trackTitle + (root.artistName ? " — " + root.artistName : "")) : "YouTube Music"
 
-      BarIconButton {
-        id: barIcon
-        bar: root.bar
-        text: "󰝚"
-        active: root.playing
-        useActiveColor: false
-        foreground: root.barForeground
-        opacity: root.player ? 1 : 0.55
-        tooltipText: root.player
-          ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
-          : "YouTube Music"
-      }
-
-      Text {
-        visible: root.barLabelText !== ""
-        textFormat: Text.PlainText
-        text: root.barLabelText
-        color: root.barForeground
-        font.family: root.contentFontFamily
-        font.pixelSize: Style.font.caption
-        anchors.verticalCenter: parent.verticalCenter
-      }
-    }
-
-    MouseArea {
-      anchors.fill: parent
-      hoverEnabled: true
-      acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-      cursorShape: Qt.PointingHandCursor
-      onPressed: function(mouse) {
-        if (mouse.button === Qt.MiddleButton && root.player) root.player.togglePlaying()
-        else if (mouse.button === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
-        else if (mouse.button === Qt.LeftButton) root.toggle()
-      }
+    onPressed: function(buttonCode) {
+      if (buttonCode === Qt.MiddleButton && root.player) root.player.togglePlaying()
+      else if (buttonCode === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
+      else if (buttonCode === Qt.LeftButton) root.toggle()
     }
   }
 
   KeyboardPanel {
     id: panel
-    anchorItem: barSlot
+    anchorItem: button
     owner: root
     bar: root.bar
     open: root.opened
