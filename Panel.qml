@@ -153,8 +153,8 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.barText
-    fixedWidth: -1
     labelVisible: true
+    fixedWidth: -1
     fontSize: Style.font.caption
     active: false
     useActiveColor: false
