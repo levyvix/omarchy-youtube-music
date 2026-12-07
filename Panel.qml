@@ -116,10 +116,12 @@ Panel {
   readonly property string artistName: player ? (player.trackArtist || "") : ""
   readonly property string trackTitle: player ? (player.trackTitle || "Untitled track") : ""
   readonly property string albumName: player ? (player.trackAlbum || "") : ""
-  readonly property string fullBarText: player
-    ? ("󰝚  " + trackTitle + (artistName ? " — " + artistName : ""))
-    : "󰝚  YouTube Music"
-  readonly property string barText: barTextMetrics.elidedText
+  // Per-widget option in shell.json (omarchy bar set levi.youtube-music idleIconOnly true --json).
+  readonly property bool idleIconOnly: setting("idleIconOnly", false) === true
+  readonly property string barLabelPlain: player
+    ? (trackTitle + (artistName ? " — " + artistName : ""))
+    : (idleIconOnly ? "" : "YouTube Music")
+  readonly property string barLabelElided: barTextMetrics.elidedText
 
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dimForeground: Qt.darker(contentForeground, 1.45)
@@ -139,7 +141,7 @@ Panel {
 
   TextMetrics {
     id: barTextMetrics
-    text: root.fullBarText
+    text: root.barLabelPlain
     font.family: root.contentFontFamily
     font.pixelSize: Style.font.caption
     elide: Text.ElideRight
@@ -150,10 +152,10 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.barText
-    labelVisible: true
+    text: "󰝚"
+    labelText: root.barLabelElided
     fixedWidth: -1
-    fontSize: Style.font.caption
+    fontSize: (root.player || root.barLabelPlain !== "") ? Style.font.caption : Style.bar.iconFont
     active: false
     useActiveColor: false
     foreground: root.barForeground
