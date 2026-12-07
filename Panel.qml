@@ -134,12 +134,15 @@ Panel {
   readonly property bool compactBarLabel: idleIconOnly
     && (!player || isGenericHomeTitle(player.trackTitle || ""))
 
+  readonly property real maxLabelWidth: Number(setting("maxLabelWidth", 180))
+
   readonly property string barLabelPlain: compactBarLabel
     ? ""
     : (player
       ? (trackTitle + (artistName ? " — " + artistName : ""))
       : "YouTube Music")
   readonly property string barLabelElided: barTextMetrics.elidedText
+  readonly property real barLabelFontSize: barLabelPlain === "" ? Style.bar.iconFont : Style.font.caption
 
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dimForeground: Qt.darker(contentForeground, 1.45)
@@ -161,9 +164,9 @@ Panel {
     id: barTextMetrics
     text: root.barLabelPlain
     font.family: root.contentFontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: root.barLabelFontSize
     elide: Text.ElideRight
-    elideWidth: Style.space(180)
+    elideWidth: Style.spaceReal(root.maxLabelWidth)
   }
 
   BarIconButton {
@@ -172,8 +175,7 @@ Panel {
     bar: root.bar
     text: "󰝚"
     labelText: root.barLabelElided
-    fixedWidth: -1
-    fontSize: (root.player || root.barLabelPlain !== "") ? Style.font.caption : Style.bar.iconFont
+    fontSize: root.barLabelFontSize
     active: false
     useActiveColor: false
     foreground: root.barForeground
