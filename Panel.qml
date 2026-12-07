@@ -136,9 +136,10 @@ Panel {
   readonly property color subtleFill: Style.normalFillFor(contentForeground, Commons.Color.accent)
   readonly property color subtleBorder: Style.normalBorderFor(contentForeground, Commons.Color.accent)
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
+  readonly property int slotHeight: bar ? bar.barSize : Style.bar.sizeHorizontal
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  implicitWidth: barSlot.implicitWidth
+  implicitHeight: slotHeight
 
   Timer {
     interval: 1000
@@ -147,31 +148,57 @@ Panel {
     onTriggered: if (root.player) root.player.positionChanged()
   }
 
-  BarIconButton {
-    id: button
-    anchors.fill: parent
-    bar: root.bar
-    text: "󰝚"
-    labelText: root.barLabelText
-    fontSize: root.barLabelText === "" ? Style.bar.iconFont : Style.font.caption
-    active: root.playing
-    useActiveColor: false
-    foreground: root.barForeground
-    opacity: root.player ? 1 : 0.55
-    tooltipText: root.player
-      ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
-      : "YouTube Music"
+  // BarIconButton labelText draws left of the icon; use icon then Text for idle label.
+  Item {
+    id: barSlot
+    height: root.slotHeight
+    width: barRow.implicitWidth
 
-    onPressed: function(buttonCode) {
-      if (buttonCode === Qt.MiddleButton && root.player) root.player.togglePlaying()
-      else if (buttonCode === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
-      else if (buttonCode === Qt.LeftButton) root.toggle()
+    Row {
+      id: barRow
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: root.barLabelText === "" ? 0 : Style.space(6)
+
+      BarIconButton {
+        id: barIcon
+        bar: root.bar
+        text: "󰝚"
+        active: root.playing
+        useActiveColor: false
+        foreground: root.barForeground
+        opacity: root.player ? 1 : 0.55
+        tooltipText: root.player
+          ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
+          : "YouTube Music"
+      }
+
+      Text {
+        visible: root.barLabelText !== ""
+        textFormat: Text.PlainText
+        text: root.barLabelText
+        color: root.barForeground
+        font.family: root.contentFontFamily
+        font.pixelSize: Style.font.caption
+        anchors.verticalCenter: parent.verticalCenter
+      }
+    }
+
+    MouseArea {
+      anchors.fill: parent
+      hoverEnabled: true
+      acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+      cursorShape: Qt.PointingHandCursor
+      onPressed: function(mouse) {
+        if (mouse.button === Qt.MiddleButton && root.player) root.player.togglePlaying()
+        else if (mouse.button === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
+        else if (mouse.button === Qt.LeftButton) root.toggle()
+      }
     }
   }
 
   KeyboardPanel {
     id: panel
-    anchorItem: button
+    anchorItem: barSlot
     owner: root
     bar: root.bar
     open: root.opened
