@@ -25,22 +25,8 @@ focused browser tab.
 ## Install
 
 ```sh
-omarchy plugin add https://github.com/jaypyles/omarchy-youtube-music.git --enable
+omarchy plugin add https://github.com/levyvix/omarchy-youtube-music.git --enable
 ```
-
-Fork of [levyvix/omarchy-youtube-music](https://github.com/levyvix/omarchy-youtube-music).
-
-### Develop
-
-Edit in a clone of this repo, then refresh the running plugin:
-
-```sh
-git -C ~/github/omarchy-youtube-music commit -am '…' && git push
-git -C ~/.config/omarchy/plugins/levi.youtube-music pull
-omarchy-shell shell reloadPlugins
-```
-
-Or clone once and work only under `~/github/omarchy-youtube-music`, then `omarchy plugin update levi.youtube-music --yes` after each push.
 
 Place it in the bar if needed:
 
