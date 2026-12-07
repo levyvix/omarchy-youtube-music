@@ -11,6 +11,8 @@ Panel {
   id: root
   moduleName: "levi.youtube-music"
   ipcTarget: "levi.youtube-music"
+  // After omarchy.tray on the right: grow rightward so labels never paint over the tray.
+  property string fixedEdge: "start"
 
   readonly property var players: Mpris.players ? Mpris.players.values : []
   property var player: null
@@ -120,7 +122,9 @@ Panel {
   readonly property bool idleIconOnly: {
     var v = root.settings && root.settings.idleIconOnly !== undefined
       ? root.settings.idleIconOnly : true
-    return v === true || v === "true" || v === 1
+    if (v === false || v === "false" || v === 0 || v === "0") return false
+    if (v === true || v === "true" || v === 1 || v === "1") return true
+    return true
   }
 
   function isGenericHomeTitle(title) {
@@ -151,8 +155,8 @@ Panel {
   readonly property color subtleBorder: Style.normalBorderFor(contentForeground, Commons.Color.accent)
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  implicitWidth: barRow.implicitWidth
+  implicitHeight: barRow.implicitHeight
 
   Timer {
     interval: 1000
@@ -170,31 +174,51 @@ Panel {
     elideWidth: Style.spaceReal(root.maxLabelWidth)
   }
 
-  BarIconButton {
-    id: button
-    anchors.fill: parent
-    bar: root.bar
-    text: "󰝚"
-    labelText: root.barLabelElided
-    fontSize: root.barLabelPlain === "" ? Style.bar.iconFont : Style.font.caption
-    active: root.playing
-    useActiveColor: false
-    foreground: root.barForeground
-    opacity: root.player ? 1 : 0.55
-    tooltipText: root.player
-      ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
-      : "YouTube Music"
+  Row {
+    id: barRow
+    spacing: root.barLabelPlain === "" ? 0 : Style.space(6)
 
-    onPressed: function(buttonCode) {
-      if (buttonCode === Qt.MiddleButton && root.player) root.player.togglePlaying()
-      else if (buttonCode === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
-      else if (buttonCode === Qt.LeftButton) root.toggle()
+    BarIconButton {
+      id: barIcon
+      bar: root.bar
+      text: "󰝚"
+      active: root.playing
+      useActiveColor: false
+      foreground: root.barForeground
+      opacity: root.player ? 1 : 0.55
+      tooltipText: root.player
+        ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
+        : "YouTube Music"
+    }
+
+    Text {
+      visible: root.barLabelPlain !== ""
+      width: Math.min(barLabelMetrics.width, Style.spaceReal(root.maxLabelWidth))
+      textFormat: Text.PlainText
+      text: root.barLabelElided
+      color: root.barForeground
+      font.family: root.contentFontFamily
+      font.pixelSize: Style.font.caption
+      elide: Text.ElideRight
+      anchors.verticalCenter: parent.verticalCenter
+    }
+  }
+
+  MouseArea {
+    anchors.fill: barRow
+    hoverEnabled: true
+    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+    cursorShape: Qt.PointingHandCursor
+    onPressed: function(mouse) {
+      if (mouse.button === Qt.MiddleButton && root.player) root.player.togglePlaying()
+      else if (mouse.button === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
+      else if (mouse.button === Qt.LeftButton) root.toggle()
     }
   }
 
   KeyboardPanel {
     id: panel
-    anchorItem: button
+    anchorItem: barRow
     owner: root
     bar: root.bar
     open: root.opened

@@ -43,11 +43,15 @@ Settings live on this widget's entry in `~/.config/omarchy/shell.json`.
 | `idleIconOnly` | `true` | Icon only when idle (no player, or MPRIS title is the generic `"YouTube Music"`). Set `false` to show the **YouTube Music** label when idle. A real track still shows title — artist on the bar when detected. |
 | `maxLabelWidth` | `180` | Max bar label width (logical px); longer text is ellipsized. |
 
+Widget id is always `levi.youtube-music` (from `manifest.json`), including when installed from a fork.
+
 ```sh
 omarchy bar set levi.youtube-music idleIconOnly true --json
 omarchy bar set levi.youtube-music idleIconOnly false --json
 omarchy bar get levi.youtube-music idleIconOnly
 ```
+
+Use `--json` for boolean values. Compare **while idle** (nothing playing); both settings show the track title when music is playing.
 
 ## Controls
 

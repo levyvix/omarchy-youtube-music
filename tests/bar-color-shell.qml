@@ -32,13 +32,16 @@ ShellRoot {
   Component.onCompleted: {
     panel.player = null
 
-    var button = null
-    for (var i = 0; i < panel.children.length; i++) {
-      if (panel.children[i].foreground !== undefined && panel.children[i].tooltipText !== undefined) {
-        button = panel.children[i]
-        break
+    function barIcon(node) {
+      if (!node) return null
+      if (node.foreground !== undefined && node.tooltipText !== undefined) return node
+      for (var c = 0; c < node.children.length; c++) {
+        var found = barIcon(node.children[c])
+        if (found) return found
       }
+      return null
     }
+    var button = barIcon(panel)
 
     var barMatches = button
       && String(button.foreground) === String(testBar.barForeground)
