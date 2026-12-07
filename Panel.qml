@@ -11,9 +11,6 @@ Panel {
   id: root
   moduleName: "levi.youtube-music"
   ipcTarget: "levi.youtube-music"
-  // After omarchy.tray on the right: grow rightward so labels never paint over the tray.
-  property string fixedEdge: "start"
-
   readonly property var players: Mpris.players ? Mpris.players.values : []
   property var player: null
   // Not readonly so tests can substitute plain { title } objects.
@@ -118,12 +115,9 @@ Panel {
   readonly property string artistName: player ? (player.trackArtist || "") : ""
   readonly property string trackTitle: player ? (player.trackTitle || "Untitled track") : ""
   readonly property string albumName: player ? (player.trackAlbum || "") : ""
-  // Read settings.foo directly so bar hot-reload picks up `omarchy bar set`.
   readonly property bool idleIconOnly: {
-    var v = root.settings && root.settings.idleIconOnly !== undefined
-      ? root.settings.idleIconOnly : true
-    if (v === false || v === "false" || v === 0 || v === "0") return false
-    if (v === true || v === "true" || v === 1 || v === "1") return true
+    var v = root.settings ? root.settings.idleIconOnly : undefined
+    if (v === false || v === "false") return false
     return true
   }
 
@@ -132,22 +126,10 @@ Panel {
     return normalized === "" || normalized === "youtube music"
   }
 
-  readonly property bool hideBarLabel: idleIconOnly
-    && (!player || isGenericHomeTitle(player.trackTitle || ""))
+  readonly property bool barIdle: !player || isGenericHomeTitle(player.trackTitle || "")
 
-  readonly property real maxLabelWidth: {
-    var w = root.settings && root.settings.maxLabelWidth !== undefined
-      ? root.settings.maxLabelWidth : 180
-    var n = Number(w)
-    return isNaN(n) ? 180 : n
-  }
-
-  readonly property string barLabelPlain: hideBarLabel
-    ? ""
-    : (player
-      ? (trackTitle + (artistName ? " — " + artistName : ""))
-      : "YouTube Music")
-  readonly property string barLabelElided: barLabelMetrics.elidedText
+  // idleIconOnly true: icon only while idle. false: show "YouTube Music" while idle.
+  readonly property string barLabelText: (barIdle && !idleIconOnly) ? "YouTube Music" : ""
 
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dimForeground: Qt.darker(contentForeground, 1.45)
@@ -155,8 +137,8 @@ Panel {
   readonly property color subtleBorder: Style.normalBorderFor(contentForeground, Commons.Color.accent)
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
-  implicitWidth: barRow.implicitWidth
-  implicitHeight: barRow.implicitHeight
+  implicitWidth: button.implicitWidth
+  implicitHeight: button.implicitHeight
 
   Timer {
     interval: 1000
@@ -165,60 +147,31 @@ Panel {
     onTriggered: if (root.player) root.player.positionChanged()
   }
 
-  TextMetrics {
-    id: barLabelMetrics
-    text: root.barLabelPlain
-    font.family: root.contentFontFamily
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
-    elideWidth: Style.spaceReal(root.maxLabelWidth)
-  }
+  BarIconButton {
+    id: button
+    anchors.fill: parent
+    bar: root.bar
+    text: "󰝚"
+    labelText: root.barLabelText
+    fontSize: root.barLabelText === "" ? Style.bar.iconFont : Style.font.caption
+    active: root.playing
+    useActiveColor: false
+    foreground: root.barForeground
+    opacity: root.player ? 1 : 0.55
+    tooltipText: root.player
+      ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
+      : "YouTube Music"
 
-  Row {
-    id: barRow
-    spacing: root.barLabelPlain === "" ? 0 : Style.space(6)
-
-    BarIconButton {
-      id: barIcon
-      bar: root.bar
-      text: "󰝚"
-      active: root.playing
-      useActiveColor: false
-      foreground: root.barForeground
-      opacity: root.player ? 1 : 0.55
-      tooltipText: root.player
-        ? (root.trackTitle + (root.artistName ? " — " + root.artistName : ""))
-        : "YouTube Music"
-    }
-
-    Text {
-      visible: root.barLabelPlain !== ""
-      width: Math.min(barLabelMetrics.width, Style.spaceReal(root.maxLabelWidth))
-      textFormat: Text.PlainText
-      text: root.barLabelElided
-      color: root.barForeground
-      font.family: root.contentFontFamily
-      font.pixelSize: Style.font.caption
-      elide: Text.ElideRight
-      anchors.verticalCenter: parent.verticalCenter
-    }
-  }
-
-  MouseArea {
-    anchors.fill: barRow
-    hoverEnabled: true
-    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    cursorShape: Qt.PointingHandCursor
-    onPressed: function(mouse) {
-      if (mouse.button === Qt.MiddleButton && root.player) root.player.togglePlaying()
-      else if (mouse.button === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
-      else if (mouse.button === Qt.LeftButton) root.toggle()
+    onPressed: function(buttonCode) {
+      if (buttonCode === Qt.MiddleButton && root.player) root.player.togglePlaying()
+      else if (buttonCode === Qt.RightButton && root.player && root.player.canGoNext) root.player.next()
+      else if (buttonCode === Qt.LeftButton) root.toggle()
     }
   }
 
   KeyboardPanel {
     id: panel
-    anchorItem: barRow
+    anchorItem: button
     owner: root
     bar: root.bar
     open: root.opened
