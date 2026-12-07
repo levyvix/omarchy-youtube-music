@@ -153,9 +153,10 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.barText
+    fixedWidth: -1
     labelVisible: true
     fontSize: Style.font.caption
-    active: root.playing
+    active: false
     useActiveColor: false
     foreground: root.barForeground
     tooltipText: root.player ? (root.trackTitle + (root.artistName ? " — " + root.artistName : "")) : "YouTube Music"
