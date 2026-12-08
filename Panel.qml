@@ -11,7 +11,6 @@ Panel {
   id: root
   moduleName: "levi.youtube-music"
   ipcTarget: "levi.youtube-music"
-
   readonly property var players: Mpris.players ? Mpris.players.values : []
   property var player: null
   // Not readonly so tests can substitute plain { title } objects.
@@ -116,9 +115,12 @@ Panel {
   readonly property string artistName: player ? (player.trackArtist || "") : ""
   readonly property string trackTitle: player ? (player.trackTitle || "Untitled track") : ""
   readonly property string albumName: player ? (player.trackAlbum || "") : ""
+  readonly property bool idleIconOnly: !(root.settings && (root.settings.idleIconOnly === false
+    || root.settings.idleIconOnly === "false"))
+
   readonly property string fullBarText: player
     ? ("󰝚  " + trackTitle + (artistName ? " — " + artistName : ""))
-    : "󰝚  YouTube Music"
+    : (idleIconOnly ? "󰝚" : "󰝚  YouTube Music")
   readonly property string barText: barTextMetrics.elidedText
 
   readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground

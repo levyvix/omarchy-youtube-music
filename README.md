@@ -34,6 +34,19 @@ Place it in the bar if needed:
 omarchy bar move levi.youtube-music --section left
 ```
 
+## Bar options
+
+Settings live on this widget's entry in `~/.config/omarchy/shell.json`.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `idleIconOnly` | `true` | **true:** icon only while idle. **false:** **YouTube Music** label while idle. Track info stays in the tooltip and panel. |
+
+```sh
+omarchy bar set levi.youtube-music idleIconOnly true --json
+omarchy bar set levi.youtube-music idleIconOnly false --json
+```
+
 ## Controls
 
 - Left click the music icon to open or close the panel.
