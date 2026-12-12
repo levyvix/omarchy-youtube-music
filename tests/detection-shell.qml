@@ -44,8 +44,18 @@ ShellRoot {
     }
   }
 
+  function helium(title, album) {
+    return {
+      identity: "Helium",
+      trackTitle: title,
+      isPlaying: true,
+      metadata: { "xesam:title": title, "xesam:album": album }
+    }
+  }
+
   Component.onCompleted: {
     var podcast = chromium("The S in PHP is for Security", "")
+    var heliumPodcast = helium("The S in PHP is for Security", "")
     var cases = [
       // A podcast episode publishes an empty album; the web app window names it.
       ["podcast with YouTube Music window", podcast,
@@ -62,6 +72,12 @@ ShellRoot {
         ["Earlier song | YouTube Music", "Some video - YouTube - Chromium"], false],
       // Existing album fallback keeps working with no window at all.
       ["song with album, no window", chromium("A song", "An album"), [], true],
+      // Helium (Chromium-family) identifies as "Helium", not Chromium/Brave.
+      ["helium podcast with YouTube Music window", heliumPodcast,
+        ["The S in PHP is for Security | YouTube Music"], true],
+      ["helium song with album, no window", helium("A song", "An album"), [], true],
+      ["helium podcast without window", heliumPodcast,
+        ["Pack drafter - Helium"], false],
       // Non-browser players are not matched by window title.
       ["non-browser player", {
         identity: "Spotify", trackTitle: "A song", isPlaying: true,

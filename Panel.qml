@@ -35,6 +35,7 @@ Panel {
     return identity.indexOf("chrome") !== -1
       || identity.indexOf("chromium") !== -1
       || identity.indexOf("brave") !== -1
+      || identity.indexOf("helium") !== -1
       || identity.indexOf("firefox") !== -1
       || identity.indexOf("mozilla zen") !== -1
   }
